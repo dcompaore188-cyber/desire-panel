@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.bak*
+users.json
+bot.json
+config.json
+usage.json
+ssh_usage.json
+fw.sh
