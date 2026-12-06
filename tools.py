@@ -454,3 +454,8 @@ def settings(w, P):
             P.pause()
         else:
             msg = P.RD + "Choix invalide" + P.X
+
+
+def settings(w, P):
+    import domain
+    domain.settings(w, P)

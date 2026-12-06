@@ -485,3 +485,32 @@ def run(n, w, P):
         conso(w, P)
     else:
         proto_menu(w, P, {1: "vmess", 3: "trojan", 4: "ss"}[n])
+
+
+# ---------- v3 : préfixe des liens ----------
+def _prefixed(P, lst):
+    pf = P.load_cfg().get("link_prefix", "").strip()
+    if not pf:
+        return lst
+    out = []
+    for lab, lk in lst:
+        try:
+            if lk.startswith("vmess://"):
+                raw = lk[8:]
+                j = json.loads(base64.b64decode(raw + "=" * (-len(raw) % 4)).decode())
+                j["ps"] = pf + "-" + str(j.get("ps", ""))
+                lk = "vmess://" + base64.b64encode(json.dumps(j).encode()).decode()
+            elif "#" in lk:
+                head, frag = lk.rsplit("#", 1)
+                lk = head + "#" + urllib.parse.quote(pf) + "-" + frag
+        except Exception:
+            pass
+        out.append((lab, lk))
+    return out
+
+
+_links_base = links
+
+
+def links(P, u):
+    return _prefixed(P, _links_base(P, u))
