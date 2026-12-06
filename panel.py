@@ -401,7 +401,7 @@ def vless_menu(w):
 
 
 def screen():
-    w = max(36, min(shutil.get_terminal_size((46, 24)).columns, 50))
+    w = ui_width()
     c = load_cfg()
     used, tot = meminfo()
     du = shutil.disk_usage("/")
@@ -463,6 +463,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *a: sys.exit(0))
     signal.signal(signal.SIGHUP, lambda *a: sys.exit(0))
     sys.stdout.write("\033[?1049h")
+    ui_calib()
     msg = ""
     try:
         while True:
@@ -510,6 +511,15 @@ def main():
     finally:
         sys.stdout.write("\033[?1049l")
         sys.stdout.flush()
+
+
+ui_width = lambda: max(36, min(shutil.get_terminal_size((46, 24)).columns, 50))
+ui_calib = lambda: None
+try:
+    import ui
+    ui.install(sys.modules[__name__])
+except Exception:
+    pass
 
 
 if __name__ == "__main__":

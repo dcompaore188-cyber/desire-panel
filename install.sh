@@ -11,7 +11,7 @@ NG=/etc/nginx/sites-available/default
 TLS=/etc/desire-panel/tls
 CERT="$TLS/cert.pem"
 KEY="$TLS/key.pem"
-FILES="panel.py tools.py protos.py sshmod.py sshbot.py botmenu.py bot.py"
+FILES="panel.py tools.py protos.py sshmod.py sshbot.py botmenu.py bot.py ui.py"
 UPDATE=0
 [ "${1:-}" = "--update" ] && UPDATE=1
 DOMAIN="${DOMAIN:-}"

@@ -367,3 +367,90 @@ def settings(w, P):
             P.pause()
         else:
             msg = P.RD + "Choix invalide" + P.X
+
+
+# ---------- v2 : paramètres étendus ----------
+DEFAULT_RAW = "https://raw.githubusercontent.com/dcompaore188-cyber/desire-panel/main"
+
+
+def settings(w, P):
+    msg = ""
+    while True:
+        c = P.load_cfg()
+        q = c.get("ssh_quota", 0)
+        stl = "barre à gauche" if c.get("ui_style", "full") == "side" else "cadre complet"
+        lines = [f"🔗 Domaine : {P.GR}{c['domain']}{P.X}",
+                 f"🔖 Titre : {P.GR}{c['title']}{P.X}",
+                 f"⏰ Durée par défaut : {P.GR}{c.get('default_days', 30)} j{P.X}",
+                 f"🔒 SSH par défaut : {P.GR}{c.get('ssh_limit', 2)} appareil(s), {str(q) + ' Go' if q else 'illimité'}{P.X}",
+                 f"🎨 Affichage : {P.GR}{stl}{P.X}", "",
+                 f"{P.NU}[01]{P.X} 🔗 Changer le domaine",
+                 f"{P.NU}[02]{P.X} 🔖 Changer le titre",
+                 f"{P.NU}[03]{P.X} ⏰ Durée par défaut",
+                 f"{P.NU}[04]{P.X} 🔒 Valeurs SSH par défaut",
+                 f"{P.NU}[05]{P.X} 🎨 Affichage du panel",
+                 f"{P.NU}[06]{P.X} 🔄 Mise à jour depuis GitHub",
+                 f"{P.NU}[07]{P.X} 📌 À propos",
+                 f"{P.NU}[00]{P.X} « Retour"]
+        P.show(P.box("🔩 PARAMÈTRES", lines, w, P.BL))
+        if msg:
+            print(msg)
+            msg = ""
+        ch = P.ask("Choix > ").lstrip("0") or "0"
+        if ch == "0":
+            return
+        if ch == "1":
+            v = P.ask("Nouveau domaine : ").lower()
+            if "." in v and re.fullmatch(r"[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?", v):
+                c["domain"] = v
+                save_cfg(P, c)
+                msg = P.res(True, "Domaine mis à jour (dans les liens générés seulement)")
+            else:
+                msg = P.RD + "Domaine invalide" + P.X
+        elif ch == "2":
+            v = P.ask("Nouveau titre (ex. DÉSIRÉ DIGITAL) : ")
+            words = v.upper().split()
+            if words and len(v) <= 16:
+                c["title"] = "   ".join(" ".join(x) for x in words)
+                save_cfg(P, c)
+                msg = P.res(True, "Titre mis à jour")
+            else:
+                msg = P.RD + "Titre invalide (16 caractères maximum)" + P.X
+        elif ch == "3":
+            v = P.ask("Durée par défaut en jours (0 = illimité) : ")
+            if v.isdigit() and int(v) <= 3650:
+                c["default_days"] = int(v)
+                save_cfg(P, c)
+                msg = P.res(True, "Durée par défaut mise à jour")
+            else:
+                msg = P.RD + "Valeur invalide" + P.X
+        elif ch == "4":
+            a = P.ask(f"Appareils par défaut (1 à 20) [{c.get('ssh_limit', 2)}] : ") or str(c.get("ssh_limit", 2))
+            b = P.ask(f"Quota par défaut en Go (0 = illimité) [{c.get('ssh_quota', 0)}] : ") or str(c.get("ssh_quota", 0))
+            if a.isdigit() and 1 <= int(a) <= 20 and b.isdigit() and int(b) <= 100000:
+                c["ssh_limit"] = int(a)
+                c["ssh_quota"] = int(b)
+                save_cfg(P, c)
+                msg = P.res(True, "Valeurs SSH par défaut mises à jour")
+            else:
+                msg = P.RD + "Valeur invalide" + P.X
+        elif ch == "5":
+            import ui
+            ui.menu(w, P)
+        elif ch == "6":
+            url = c.get("repo_raw", DEFAULT_RAW).rstrip("/") + "/install.sh"
+            if P.ask("Mettre à jour le panel depuis GitHub ? Comptes et réglages conservés (oui/non) : ").lower() in ("oui", "o"):
+                P.show([P.OR + "Mise à jour en cours..." + P.X, ""])
+                rc = subprocess.run(["bash", "-c", 'bash <(curl -fsSL "$1") --update', "_", url]).returncode
+                print()
+                P.pause()
+                msg = P.res(rc == 0, "Mise à jour terminée : quitte (0) puis relance AMD" if rc == 0 else "Échec de la mise à jour")
+        elif ch == "7":
+            xv = (sh(["xray", "version"]).splitlines() or ["?"])[0][:40]
+            ls = ["Panel : V1.2", "Xray  : " + xv, "Dossier : /opt/desire-panel", "Comptes : users.json", "Sauvegardes : " + P.BK,
+                  "Dépôt : " + c.get("repo_raw", DEFAULT_RAW)]
+            P.show(P.box("📌 À PROPOS", ls, w, P.BL))
+            print()
+            P.pause()
+        else:
+            msg = P.RD + "Choix invalide" + P.X
