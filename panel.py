@@ -518,6 +518,8 @@ ui_calib = lambda: None
 try:
     import ui
     ui.install(sys.modules[__name__])
+    import dash
+    dash.install(sys.modules[__name__])
 except Exception:
     pass
 
